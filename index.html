@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>小学数学练习</title>
+    <style>
+        /* 全局样式 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Comic Sans MS', 'Microsoft YaHei', Arial, sans-serif;
+            background-color: #f8f4ff;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><circle cx="20" cy="20" r="2" fill="%23ff9a9e" opacity="0.5"/><circle cx="80" cy="40" r="2" fill="%23fad0c4" opacity="0.5"/><circle cx="40" cy="80" r="2" fill="%23a8e6cf" opacity="0.5"/><circle cx="60" cy="60" r="2" fill="%23dcedc1" opacity="0.5"/></svg>');
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        /* 容器样式 */
+        .container {
+            background-color: #ffffff;
+            border-radius: 25px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            border: 4px dashed #ff9a9e;
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        /* 标题样式 */
+        .title {
+            color: #ff6b6b;
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 0px #ffeaa7;
+        }
+        
+        /* 问题计数器 */
+        .question-counter {
+            background-color: #a8e6cf;
+            color: #2d3436;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 1rem;
+            font-weight: bold;
+            display: inline-block;
+            border: 2px solid #74b9ff;
+        }
+        
+        /* 定时器样式 */
+        .timer {
+            background-color: #ffd93d;
+            color: #2d3436;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 1rem;
+            font-weight: bold;
+            display: inline-block;
+            border: 2px solid #ff6b6b;
+        }
+        
+        /* 问题样式 */
+        .question {
+            font-size: 3rem;
+            color: #2d3436;
+            margin: 30px 0;
+            font-weight: bold;
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 15px;
+            border: 3px solid #ffd93d;
+        }
+        
+        /* 输入区域 */
+        .input-container {
+            margin: 20px 0;
+        }
+        
+        .answer-input {
+            width: 150px;
+            height: 60px;
+            font-size: 2rem;
+            text-align: center;
+            border: 4px solid #ff9a9e;
+            border-radius: 15px;
+            outline: none;
+            transition: all 0.3s ease;
+            font-family: 'Comic Sans MS', 'Microsoft YaHei', Arial, sans-serif;
+        }
+        
+        .answer-input:focus {
+            border-color: #ff6b6b;
+            box-shadow: 0 0 15px rgba(255, 107, 107, 0.5);
+            transform: scale(1.05);
+        }
+        
+        /* 按钮样式 */
+        .next-button {
+            background-color: #ff6b6b;
+            color: white;
+            border: none;
+            border-radius: 30px;
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+            font-family: 'Comic Sans MS', 'Microsoft YaHei', Arial, sans-serif;
+            box-shadow: 0 6px 0 #ee5a52;
+            position: relative;
+        }
+        
+        .next-button:hover {
+            background-color: #ff5252;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 0 #d32f2f;
+        }
+        
+        .next-button:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #d32f2f;
+        }
+        
+        /* 结果页面样式 */
+        .results-container {
+            background-color: #ffffff;
+            border-radius: 25px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            border: 4px dashed #a8e6cf;
+            max-width: 600px;
+            width: 100%;
+            text-align: center;
+            margin: 0 auto;
+        }
+        
+        .score {
+            font-size: 4rem;
+            color: #ff6b6b;
+            font-weight: bold;
+            margin: 20px 0;
+            text-shadow: 2px 2px 0px #ffeaa7;
+        }
+        
+        .score-label {
+            font-size: 1.5rem;
+            color: #2d3436;
+            margin-bottom: 30px;
+            font-weight: bold;
+        }
+        
+        .details-title {
+            color: #ff6b6b;
+            font-size: 1.8rem;
+            margin: 30px 0 20px;
+            text-shadow: 1px 1px 0px #ffeaa7;
+        }
+        
+        .results-list {
+            max-height: 300px;
+            overflow-y: auto;
+            margin: 20px 0;
+            padding: 10px;
+            background-color: #f8f9fa;
+            border-radius: 15px;
+            border: 2px solid #ffd93d;
+        }
+        
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .result-item:hover {
+            transform: translateX(5px);
+        }
+        
+        .result-item.correct {
+            background-color: #d4edda;
+            border-left: 5px solid #28a745;
+        }
+        
+        .result-item.incorrect {
+            background-color: #f8d7da;
+            border-left: 5px solid #dc3545;
+        }
+        
+        .result-question {
+            font-weight: bold;
+            flex: 1;
+        }
+        
+        .result-answer {
+            margin: 0 10px;
+        }
+        
+        .result-status {
+            font-weight: bold;
+        }
+        
+        .result-item.correct .result-status {
+            color: #28a745;
+        }
+        
+        .result-item.incorrect .result-status {
+            color: #dc3545;
+        }
+        
+        .result-correct-answer {
+            color: red;
+            font-weight: bold;
+            margin: 0 10px;
+        }
+        
+        .restart-button {
+            background-color: #74b9ff;
+            box-shadow: 0 6px 0 #0984e3;
+            margin-top: 30px;
+        }
+        
+        .restart-button:hover {
+            background-color: #0984e3;
+            box-shadow: 0 8px 0 #0770c5;
+        }
+        
+        .restart-button:active {
+            box-shadow: 0 2px 0 #0770c5;
+        }
+        
+        /* 开始页面样式 */
+        .start-container {
+            background-color: #ffffff;
+            border-radius: 25px;
+            padding: 40px 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            border: 4px dashed #ff9a9e;
+            max-width: 400px;
+            width: 100%;
+            text-align: center;
+            margin: 0 auto;
+        }
+        
+        .start-message {
+            font-size: 1.2rem;
+            color: #2d3436;
+            margin: 30px 0;
+            line-height: 1.5;
+        }
+        
+        .start-button {
+            background-color: #ff6b6b;
+            color: white;
+            border: none;
+            border-radius: 30px;
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+            font-family: 'Comic Sans MS', 'Microsoft YaHei', Arial, sans-serif;
+            box-shadow: 0 6px 0 #ee5a52;
+            position: relative;
+            width: 80%;
+            max-width: 200px;
+        }
+        
+        .start-button:hover {
+            background-color: #ff5252;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 0 #d32f2f;
+        }
+        
+        .start-button:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #d32f2f;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+            
+            .container {
+                padding: 20px 15px;
+                margin: 10px;
+                border-width: 3px;
+            }
+            
+            .title {
+                font-size: 2rem;
+            }
+            
+            .question {
+                font-size: 2rem;
+                padding: 15px;
+            }
+            
+            .answer-input {
+                width: 120px;
+                height: 50px;
+                font-size: 1.5rem;
+            }
+            
+            .next-button {
+                padding: 12px 30px;
+                font-size: 1rem;
+            }
+            
+            .score {
+                font-size: 3rem;
+            }
+            
+            .result-item {
+                flex-direction: column;
+                align-items: flex-start;
+                padding: 10px;
+            }
+            
+            .result-item span {
+                margin: 3px 0;
+            }
+        }
+        
+        /* 动画效果已移除 */
+        
+        /* 装饰元素 */
+        .container::before {
+            content: "";
+            position: absolute;
+            top: -10px;
+            left: -10px;
+            right: -10px;
+            bottom: -10px;
+            background: radial-gradient(circle at 10% 20%, rgba(255, 107, 107, 0.1) 0%, rgba(122, 188, 255, 0.1) 100%);
+            border-radius: 30px;
+            z-index: -1;
+        }
+    </style>
+</head>
+<body>
+    <!-- 开始页面 -->
+    <div class="container start-container" id="start-container">
+        <h1 class="title">数学乐考</h1>
+        <p class="start-message">准备好了吗？计时一分钟。点击下方按钮开始 30 道题的挑战！</p>
+        <button class="next-button start-button" id="start-button">开始答题</button>
+    </div>
+
+    <!-- 答题页面 -->
+    <div class="container quiz-container" id="quiz-container" style="display: none;">
+        <h1 class="title">数学乐考</h1>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <div class="question-counter">第 <span id="current-question">1</span> 题 / 共 30 题</div>
+            <div class="timer" id="timer">倒计时: 60秒</div>
+        </div>
+        <div class="question" id="question">8+5=</div>
+        <div class="input-container">
+            <input type="number" class="answer-input" id="answer-input" placeholder="请输入答案">
+        </div>
+        <button class="next-button" id="next-button">下一题</button>
+    </div>
+
+    <script>
+        // 全局变量
+        let currentQuestionIndex = 0;
+        const totalQuestions = 30;
+        let additionSubtractionCount = 15;
+        let multiplicationDivisionCount = 15;
+        let currentQuestion;
+        let quizResults = [];
+        let usedAdditionSubtractionAnswers = new Set();
+        let timerInterval;
+        let timeLeft = 60; // 60秒倒计时
+
+        // 生成加减法题目
+        function generateAdditionSubtractionQuestion() {
+            const operators = ['+', '-'];
+            let num1, num2, answer, operator;
+            let attempts = 0;
+            const maxAttempts = 100; // 防止无限循环
+
+            do {
+                operator = operators[Math.floor(Math.random() * operators.length)];
+                
+                if (operator === '+') {
+                    num1 = Math.floor(Math.random() * 100);
+                    num2 = Math.floor(Math.random() * (100 - num1)) + 1; // 避免+0
+                    answer = num1 + num2;
+                } else {
+                    num1 = Math.floor(Math.random() * 100) + 1; // 避免-0 (num1 ≥1)
+                    num2 = Math.floor(Math.random() * num1) + 1; // num2 ≥1 且 ≤ num1
+                    answer = num1 - num2;
+                }
+                
+                attempts++;
+                // 如果尝试次数过多，允许重复答案以避免无限循环
+                if (attempts >= maxAttempts) {
+                    break;
+                }
+            } while (usedAdditionSubtractionAnswers.has(answer));
+
+            // 记录已使用的答案
+            usedAdditionSubtractionAnswers.add(answer);
+            
+            return { question: `${num1}${operator}${num2}=`, answer: answer };
+        }
+
+        // 生成乘除法题目
+        function generateMultiplicationDivisionQuestion() {
+            const operators = ['×', '÷'];
+            const operator = operators[Math.floor(Math.random() * operators.length)];
+            let num1, num2, answer;
+
+            if (operator === '×') {
+                // 乘数都小于10，适合一二年级学生
+                num1 = Math.floor(Math.random() * 9) + 1; // 1-9
+                num2 = Math.floor(Math.random() * 9) + 1; // 1-9
+                answer = num1 * num2;
+            } else {
+                // 除数小于10，确保能整除，适合使用乘法口诀
+                num2 = Math.floor(Math.random() * 9) + 1; // 1-9
+                answer = Math.floor(Math.random() * 9) + 1; // 1-9
+                num1 = num2 * answer;
+            }
+
+            return { question: `${num1}${operator}${num2}=`, answer: answer };
+        }
+
+        // 生成题目
+        function generateQuestion() {
+            document.getElementById('current-question').textContent = currentQuestionIndex + 1;
+
+            // 随机选择题目类型，同时确保每种类型正好15道
+            if (Math.random() < 0.5 && additionSubtractionCount > 0) {
+                currentQuestion = generateAdditionSubtractionQuestion();
+                additionSubtractionCount--;
+            } else if (multiplicationDivisionCount > 0) {
+                currentQuestion = generateMultiplicationDivisionQuestion();
+                multiplicationDivisionCount--;
+            } else if (additionSubtractionCount > 0) {
+                currentQuestion = generateAdditionSubtractionQuestion();
+                additionSubtractionCount--;
+            } else {
+                currentQuestion = generateMultiplicationDivisionQuestion();
+                multiplicationDivisionCount--;
+            }
+
+            document.getElementById('question').textContent = currentQuestion.question;
+            document.getElementById('answer-input').value = '';
+            document.getElementById('answer-input').focus();
+        }
+
+        // 检查答案
+        function checkAnswer() {
+            const userAnswerStr = document.getElementById('answer-input').value.trim();
+            const userAnswer = userAnswerStr ? parseInt(userAnswerStr) : null;
+            const isCorrect = userAnswer === currentQuestion.answer;
+
+            // 保存结果
+            quizResults.push({
+                question: currentQuestion.question,
+                userAnswer: userAnswer !== null ? userAnswer : '',
+                correctAnswer: currentQuestion.answer,
+                isCorrect: isCorrect
+            });
+
+            currentQuestionIndex++;
+
+            if (currentQuestionIndex < totalQuestions) {
+                generateQuestion();
+            } else {
+                // 清除定时器
+                if (timerInterval) {
+                    clearInterval(timerInterval);
+                }
+                showResults();
+            }
+        }
+
+        // 显示结果
+        function showResults() {
+            const correctCount = quizResults.filter(result => result.isCorrect).length;
+            const totalScore = Math.round((correctCount / totalQuestions) * 100);
+
+            let resultsHTML = `
+                <div class="container results-container">
+                    <h1 class="title">训练完成！</h1>
+                    <div class="score">${totalScore}</div>
+                    <div class="score-label">总分</div>
+                    <h2 class="details-title">答题详情:</h2>
+                    <div class="results-list">`;
+
+            quizResults.forEach((result, index) => {
+                if (result.isCorrect) {
+                    resultsHTML += `
+                    <div class="result-item correct">
+                        <span class="result-question">${result.question}</span>
+                        <span class="result-answer">${result.userAnswer}</span>
+                        <span class="result-status">回答正确 ✓</span>
+                    </div>`;
+                } else {
+                    resultsHTML += `
+                    <div class="result-item incorrect">
+                        <span class="result-question">${result.question}</span>
+                        <span class="result-answer">${result.userAnswer}</span>
+                        <span class="result-correct-answer">正确答案: ${result.correctAnswer}</span>
+                        <span class="result-status">回答错误 ✗</span>
+                    </div>`;
+                }
+            });
+
+            resultsHTML += `</div><button class="next-button restart-button" id="restart-button">再来一轮</button></div>`;
+
+            document.body.innerHTML = resultsHTML;
+            document.getElementById('restart-button').addEventListener('click', restartQuiz);
+        }
+
+        // 重新开始测验
+        function restartQuiz() {
+            // 清除定时器
+            if (timerInterval) {
+                clearInterval(timerInterval);
+            }
+            
+            // 重置所有变量
+            currentQuestionIndex = 0;
+            additionSubtractionCount = 15;
+            multiplicationDivisionCount = 15;
+            quizResults = [];
+            usedAdditionSubtractionAnswers = new Set();
+            timeLeft = 60;
+
+            // 重新构建页面，显示开始页面
+            document.body.innerHTML = `
+                <!-- 开始页面 -->
+                <div class="container start-container" id="start-container">
+                    <h1 class="title">数学乐考</h1>
+                    <p class="start-message">准备好了吗？计时一分钟。点击下方按钮开始 30 道题的挑战！</p>
+                    <button class="next-button start-button" id="start-button">开始答题</button>
+                </div>
+
+                <!-- 答题页面 -->
+                <div class="container quiz-container" id="quiz-container" style="display: none;">
+                    <h1 class="title">数学乐考</h1>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <div class="question-counter">第 <span id="current-question">1</span> 题 / 共 30 题</div>
+                        <div class="timer" id="timer">倒计时: 60秒</div>
+                    </div>
+                    <div class="question" id="question">8+5=</div>
+                    <div class="input-container">
+                        <input type="number" class="answer-input" id="answer-input" placeholder="请输入答案">
+                    </div>
+                    <button class="next-button" id="next-button">下一题</button>
+                </div>
+            `;
+
+            // 重新绑定事件监听器
+            document.getElementById('start-button').addEventListener('click', startQuiz);
+            document.getElementById('next-button').addEventListener('click', checkAnswer);
+
+            // 回车键提交答案
+            document.getElementById('answer-input').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    checkAnswer();
+                }
+            });
+        }
+        // 事件监听器
+        document.getElementById('start-button').addEventListener('click', startQuiz);
+        document.getElementById('next-button').addEventListener('click', checkAnswer);
+
+        // 回车键提交答案
+        document.getElementById('answer-input').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                checkAnswer();
+            }
+        });
+
+        // 开始测验
+        function startQuiz() {
+            // 重置时间
+            timeLeft = 60;
+            document.getElementById('timer').textContent = `倒计时: ${timeLeft}秒`;
+            
+            // 启动定时器
+            startTimer();
+            
+            document.getElementById('start-container').style.display = 'none';
+            document.getElementById('quiz-container').style.display = 'block';
+            generateQuestion();
+        }
+        
+        // 启动定时器
+        function startTimer() {
+            // 清除之前的定时器（如果有）
+            if (timerInterval) {
+                clearInterval(timerInterval);
+            }
+            
+            // 设置新的定时器
+            timerInterval = setInterval(function() {
+                timeLeft--;
+                document.getElementById('timer').textContent = `倒计时: ${timeLeft}秒`;
+                
+                // 时间到，自动结束测验
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    // 保存当前题目的结果（如果有）
+                    if (currentQuestion) {
+                        const userAnswerStr = document.getElementById('answer-input').value.trim();
+                        const userAnswer = userAnswerStr ? parseInt(userAnswerStr) : null;
+                        const isCorrect = userAnswer === currentQuestion.answer;
+                        
+                        quizResults.push({
+                            question: currentQuestion.question,
+                            userAnswer: userAnswer !== null ? userAnswer : '',
+                            correctAnswer: currentQuestion.answer,
+                            isCorrect: isCorrect
+                        });
+                    }
+                    // 显示结果
+                    showResults();
+                }
+            }, 1000);
+        }
+
+        // 初始化 - 显示开始页面
+    </script>
+</body>
+</html>
